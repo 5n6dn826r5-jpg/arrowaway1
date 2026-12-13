@@ -1,5 +1,5 @@
 // ArrowAway – Offline-Speicher. Bei einem Update die Versionsnummer erhöhen.
-const CACHE = 'arrowaway-v4';
+const CACHE = 'arrowaway-v5';
 const FILES = ['./', 'index.html', 'gsap.min.js', 'fredoka.woff', 'luckiestguy.woff', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

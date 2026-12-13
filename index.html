@@ -596,7 +596,8 @@ function resize(){
   if(G)cs=w/G.N;
   clampView();
 }
-function clampView(){const w=cv.clientWidth||300;view.s=Math.min(5,Math.max(1,view.s));view.x=Math.min(0,Math.max(w-w*view.s,view.x));view.y=Math.min(0,Math.max(w-w*view.s,view.y))}
+// Karte: rauszoomen bis 50 %, verschieben bis der Rand des Felds in der Mitte liegt
+function clampView(){const w=cv.clientWidth||300;view.s=Math.min(5,Math.max(.5,view.s));const lo=w/2-w*view.s,hi=w/2;view.x=Math.min(hi,Math.max(lo,view.x));view.y=Math.min(hi,Math.max(lo,view.y))}
 function pAt(pts,s){const i=Math.max(0,Math.min(pts.length-2,Math.floor(s))),f=s-i;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}
 function drawArrow(a,t,col,c=ctx,z=cs){
   const pts=a.pts,L=a.cells.length,s0=t,s1=t+L-1;
@@ -689,9 +690,12 @@ function blocker(id){
   while(x>=0&&y>=0&&x<N&&y<N){const j=G.occ[y*N+x];if(j>=0&&j!==id)return{j,k};x+=a.d[0];y+=a.d[1];k++}
   return null;
 }
+let lastEmpty=0;
+function resetView(){if(GS){gsap.to(view,{s:1,x:0,y:0,duration:.45,ease:'power3.out'})}else{view.s=1;view.x=0;view.y=0}}
 function shoot(px,py){
   if(!G||G.over||hearts<=0)return;
-  const id=arrowAt(px,py);if(id<0)return;const a=G.arrows[id];if(a.anim)return;
+  const id=arrowAt(px,py);
+  if(id<0){const t=performance.now();if(t-lastEmpty<320){lastEmpty=0;resetView()}else lastEmpty=t;return}const a=G.arrows[id];if(a.anim)return;
   if((mode==='S'||mode==='T')&&!G.timerOn){G.timerOn=true;tStart();fx(()=>gsap.fromTo('#gTitle',{scale:1.3},{scale:1,duration:.5,ease:'back.out(3)'}))}
   const b=blocker(id),now=performance.now();
   if(!b){
@@ -722,13 +726,13 @@ cv.addEventListener('pointermove',e=>{
   if(!ptrs.has(e.pointerId)||!gest)return;ptrs.set(e.pointerId,rel(e));
   if(ptrs.size>=2&&gest.pinch){
     const[p,q]=[...ptrs.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]),c=[(p[0]+q[0])/2,(p[1]+q[1])/2];
-    const ns=Math.min(5,Math.max(1,view.s*d/gest.d)),k=ns/view.s;
+    const ns=Math.min(5,Math.max(.5,view.s*d/gest.d)),k=ns/view.s;
     view.x=c[0]-(gest.c[0]-view.x)*k;view.y=c[1]-(gest.c[1]-view.y)*k;view.s=ns;clampView();
     gest.d=d;gest.c=c;
   }else if(ptrs.size===1&&!gest.pinch){
     const p=rel(e);
     if(Math.hypot(p[0]-gest.start[0],p[1]-gest.start[1])>10)gest.moved=true;
-    if(gest.moved&&view.s>1){view.x+=p[0]-gest.last[0];view.y+=p[1]-gest.last[1];clampView()}
+    if(gest.moved){view.x+=p[0]-gest.last[0];view.y+=p[1]-gest.last[1];clampView()}
     gest.last=p;
   }
 });
@@ -819,7 +823,7 @@ $('bHint').addEventListener('click',()=>{
   const id=G.arrows.findIndex((a,i)=>a.alive&&!blocker(i));if(id<0)return;
   save.coins-=20;persist();ui();const a=G.arrows[id];a.hint=performance.now()+1800;
   // zum Tipp zoomen, wenn hineingezoomt
-  if(view.s>1){const h=a.cells[a.cells.length-1],w=cv.clientWidth;view.x=w/2-((h%G.N)+.5)*cs*view.s;view.y=w/2-(((h/G.N)|0)+.5)*cs*view.s;clampView()}
+  if(view.s!==1||view.x||view.y){const h=a.cells[a.cells.length-1],w=cv.clientWidth;view.x=w/2-((h%G.N)+.5)*cs*view.s;view.y=w/2-(((h/G.N)|0)+.5)*cs*view.s;clampView()}
 });
 new ResizeObserver(resize).observe(cv);
 applyMode();menu();
