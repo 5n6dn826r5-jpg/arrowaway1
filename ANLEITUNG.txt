@@ -1,0 +1,74 @@
+ArrowAway als App auf dein iPhone bringen
+=========================================
+
+Was in diesem Ordner ist
+- index.html ............ das Spiel
+- gsap.min.js ........... die Animationen
+- fredoka.woff, luckiestguy.woff ... die Schriften
+- manifest.webmanifest .. App-Name, Icon, Vollbild
+- sw.js ................. Offline-Speicher (Spiel läuft ohne Internet)
+- *.png ................. App-Icons
+- LIZENZ-*.txt .......... Lizenzen der Schriften (bitte mit hochladen)
+
+Alle Dateien liegen bewusst in EINEM Ordner ohne Unterordner,
+damit das Hochladen vom Handy aus einfach geht.
+
+
+SCHRITT 1 – ZIP entpacken
+Speichere die ZIP-Datei in der Dateien-App und tippe sie einmal an.
+Es entsteht ein Ordner "ArrowAway" mit allen Dateien.
+
+
+SCHRITT 2 – Kostenloses GitHub-Konto
+Öffne github.com in Safari und erstelle ein Konto (kostenlos).
+Merke dir deinen Benutzernamen.
+
+
+SCHRITT 3 – Neues Projekt (Repository) anlegen
+- Oben rechts auf "+" -> "New repository"
+- Repository name: arrowaway
+- "Public" auswählen
+- "Create repository" tippen
+
+
+SCHRITT 4 – Dateien hochladen
+- Auf der neuen Seite den Link "uploading an existing file" antippen
+- "choose your files" -> im Ordner "ArrowAway" ALLE Dateien auswählen
+- Warten, bis alle hochgeladen sind
+- Unten "Commit changes" tippen
+
+
+SCHRITT 5 – Webseite einschalten
+- Im Repository auf "Settings" -> links "Pages"
+- Bei "Source": "Deploy from a branch"
+- Bei "Branch": "main" und "/ (root)" wählen -> "Save"
+- 1–2 Minuten warten. Dann steht oben deine Adresse:
+  https://DEIN-BENUTZERNAME.github.io/arrowaway/
+
+
+SCHRITT 6 – Auf den Home-Bildschirm
+- Die Adresse in SAFARI öffnen (nicht in einer anderen App)
+- Unten auf "Teilen" (Quadrat mit Pfeil nach oben)
+- "Zum Home-Bildschirm" -> "Hinzufügen"
+
+Fertig: ArrowAway hat jetzt sein eigenes Icon, startet im Vollbild
+ohne Browserleiste und läuft auch ohne Internet.
+
+
+Gut zu wissen
+- Dein Fortschritt aus der Claude-Version wird nicht übernommen,
+  die App startet bei Level 1 mit 0 Münzen.
+- Wenn du die App vom Home-Bildschirm löschst, ist auch der
+  Fortschritt weg.
+- Vibration geht auf dem iPhone auch in dieser Version nicht.
+- Das Repository ist öffentlich: Jeder mit dem Link kann das Spiel
+  spielen und die Dateien sehen.
+
+
+Updates einspielen
+1. Neue index.html in GitHub hochladen (gleicher Weg wie Schritt 4,
+   die alte Datei wird ersetzt).
+2. In sw.js die Zeile  const CACHE = 'arrowaway-v1';
+   auf 'arrowaway-v2' (dann v3 usw.) ändern und ebenfalls hochladen.
+3. Die App einmal öffnen, schließen und wieder öffnen –
+   dann ist die neue Version da.
