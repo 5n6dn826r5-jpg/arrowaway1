@@ -279,7 +279,7 @@ const DIFF={
 const REWARD={leicht:10,normal:15,schwer:25,experte:40,zeit:0};
 const KEY='pfeilflucht-v1';
 let save={coins:0,level:1,dark:false,sr:{},srSel:0,tb:{level:1,best:0},vib:true,glow:true,eff:'rot',owned:['rot'],daily:{last:'',streak:0}};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){save.coins=s.coins|0;save.level=s.level||1;save.dark=!!s.dark;if(s.tb)save.tb=s.tb;if(s.vib===false)save.vib=false;if(s.glow===false)save.glow=false;if(s.eff)save.eff=s.eff;if(Array.isArray(s.owned))save.owned=s.owned;if(s.daily)save.daily=s.daily;if(s.admin)save.admin=true;if(s.pid)save.pid=s.pid;if(s.name)save.name=s.name;if(s.inf)save.inf=true;if(typeof s.coinsBak==='number')save.coinsBak=s.coinsBak;save.sr=s.sr||{};save.srSel=s.srSel|0}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){save.coins=s.coins|0;save.level=s.level||1;save.dark=!!s.dark;if(s.tb)save.tb=s.tb;if(s.vib===false)save.vib=false;if(s.glow===false)save.glow=false;if(s.eff)save.eff=s.eff;if(Array.isArray(s.owned))save.owned=s.owned;if(s.daily)save.daily=s.daily;if(s.admin)save.admin=true;if(s.pid)save.pid=s.pid;if(s.name)save.name=s.name;if(s.inf)save.inf=true;if(s.god)save.god=true;if(typeof s.coinsBak==='number')save.coinsBak=s.coinsBak;save.sr=s.sr||{};save.srSel=s.srSel|0}}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 // ---------- Motive ----------
@@ -685,6 +685,11 @@ const EFFECTS=[
   {id:'feuer',name:'Feuerschweif',price:400,col:(n,i)=>`hsl(${28-i*5+10*Math.sin(n/50)},100%,${52+i*3}%)`,glow:n=>`hsl(${25+15*Math.sin(n/40)},100%,50%)`,blur:1.5,trail:4},
   {id:'blitz',name:'Blitzschlag',price:500,col:n=>Math.floor(n/45)%2?'#e0f2fe':'#38bdf8',glow:()=>'rgba(56,189,248,1)',blur:1.7,trail:1,jit:true},
   {id:'regen',name:'Regenbogen',price:750,col:(n,i)=>`hsl(${(n/2.5+i*45)%360},95%,56%)`,glow:(n,i)=>`hsl(${(n/2.5+i*45)%360},95%,55%)`,blur:1.4,trail:3}
+  ,{id:'ente',name:'Gummiente',price:600,col:()=>'#ffcc00',glow:()=>'rgba(255,214,0,.9)',blur:.9,trail:0,deco:'ente'},
+  {id:'wasser',name:'Wasserstrahl',price:800,col:()=>'#1e88e5',glow:()=>'rgba(79,195,247,1)',blur:1.3,trail:2,deco:'wasser'},
+  {id:'delfin',name:'Delfinflosse',price:900,col:()=>'#4a90c8',glow:()=>'rgba(80,180,255,.95)',blur:1.1,trail:0,deco:'delfin'},
+  {id:'drache',name:'Drachenschwanz',price:1000,col:()=>'#2e9e4f',glow:n=>`hsl(${20+12*Math.sin(n/60)},100%,50%)`,blur:1.4,trail:0,deco:'drache'},
+  {id:'schwert',name:'Schwert',price:1200,col:()=>'#8e9bb3',glow:()=>'rgba(190,220,255,1)',blur:1.5,trail:0,deco:'schwert'}
 ];
 const effNow=()=>EFFECTS.find(e=>e.id===save.eff)||EFFECTS[0];
 function drawFx(c,a,t,now,z,blurPx,alpha=1,eff=effNow()){
@@ -697,6 +702,43 @@ function drawFx(c,a,t,now,z,blurPx,alpha=1,eff=effNow()){
     if(eff.jit&&!k)c.restore();
   }
   c.shadowBlur=0;c.globalAlpha=alpha;
+  if(eff.deco)drawDeco(c,a,t,now,z,blurPx,alpha,eff.deco);
+}
+// Deko für die krassen Effekte: alles in Feld-Koordinaten entlang der Flugbahn
+function drawDeco(c,a,t,now,z,blurPx,alpha,kind){
+  const pts=a.pts,L=a.cells.length,P=s=>pAt(pts,Math.max(0,s)),X=p=>p[0]*z,Y=p=>p[1]*z;
+  const D=s=>{let i=Math.max(1,Math.ceil(Math.max(0,s)-1e-9));const d=[pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]];return d};
+  const head=P(t+L-1),hd=D(t+L-1),tail=P(t),td=D(t+.01),N=d=>[-d[1],d[0]];
+  const poly=(arr,fill)=>{c.beginPath();arr.forEach((q,i)=>i?c.lineTo(X(q),Y(q)):c.moveTo(X(q),Y(q)));c.closePath();c.fillStyle=fill;c.fill()};
+  c.save();c.globalAlpha=alpha;c.lineCap='round';c.lineJoin='round';
+  if(kind==='drache'){
+    for(let s=t+.35,k=0;s<t+L-1.2;s+=.5,k++){const q=P(s),d=D(s),n=N(d),sd=k%2?1:-1,b1=[q[0]-d[0]*.18,q[1]-d[1]*.18],b2=[q[0]+d[0]*.18,q[1]+d[1]*.18],tip=[q[0]+n[0]*.34*sd-d[0]*.12,q[1]+n[1]*.34*sd-d[1]*.12];poly([b1,tip,b2],'#1d6b35')}
+    const bk=[-td[0],-td[1]],n=N(td),sp=[tail[0]+bk[0]*.55,tail[1]+bk[1]*.55];
+    c.shadowColor='rgba(255,90,0,.9)';c.shadowBlur=blurPx*.8;
+    poly([tail,[tail[0]+bk[0]*.25+n[0]*.32,tail[1]+bk[1]*.25+n[1]*.32],sp,[tail[0]+bk[0]*.25-n[0]*.32,tail[1]+bk[1]*.25-n[1]*.32]],'#ff5a1f');
+    for(let i=0;i<4;i++){const f=.35+i*.22+.08*Math.sin(now/70+i),hn=N(hd),w=.12*Math.sin(now/55+i*2);const q=[head[0]+hd[0]*(.4+f)+hn[0]*w,head[1]+hd[1]*(.4+f)+hn[1]*w];c.globalAlpha=alpha*(1-i*.22);c.fillStyle=i<2?'#ffd23f':'#ff7a1a';c.beginPath();c.arc(X(q),Y(q),z*(.2-i*.035),0,7);c.fill()}
+  }else if(kind==='delfin'){
+    const m=t+(L-1)*.55,q=P(m),d=D(m),n=N(d),b1=P(m-.45),b2=P(m+.3),tip=[q[0]+n[0]*.8-d[0]*.35,q[1]+n[1]*.8-d[1]*.35],ctl=[q[0]+n[0]*.75+d[0]*.15,q[1]+n[1]*.75+d[1]*.15];
+    c.fillStyle='#3a78ad';c.beginPath();c.moveTo(X(b1),Y(b1));c.quadraticCurveTo(X(ctl),Y(ctl),X(tip),Y(tip));c.quadraticCurveTo(X([q[0]+n[0]*.3,0]),Y([0,q[1]+n[1]*.3]),X(b2),Y(b2));c.closePath();c.fill();
+    for(let i=1;i<=6;i++){const s=t-i*.45;if(s<0)break;const p=P(s),dd=N(D(s)),side=i%2?1:-1,h=.25+.2*Math.abs(Math.sin(now/180+i));c.globalAlpha=alpha*(1-i/7);c.fillStyle='#4fb0ec';c.beginPath();c.arc(X([p[0]+dd[0]*h*side,0]),Y([0,p[1]+dd[1]*h*side]),z*(.12-i*.012),0,7);c.fill()}
+  }else if(kind==='wasser'){
+    for(let i=1;i<=9;i++){const s=t+(L-1)-i*.5;if(s<0)break;const p=P(s),dd=N(D(s)),wob=Math.sin(now/120+i*1.7)*.32,rr=.07+.05*((i*7)%3);c.globalAlpha=alpha*(1-i/10);c.strokeStyle='#3aa6ea';c.lineWidth=z*.06;c.beginPath();c.arc(X([p[0]+dd[0]*wob,0]),Y([0,p[1]+dd[1]*wob]),z*rr,0,7);c.stroke()}
+    const hn=N(hd);for(let i=0;i<3;i++){const sd=i-1,q=[head[0]+hd[0]*.5+hn[0]*sd*.25,head[1]+hd[1]*.5+hn[1]*sd*.25];c.globalAlpha=alpha*(.6+.4*Math.sin(now/90+i));c.fillStyle='#e3f6ff';c.beginPath();c.arc(X(q),Y(q),z*.07,0,7);c.fill()}
+  }else if(kind==='schwert'){
+    const bk=[-td[0],-td[1]],n=N(td);
+    c.strokeStyle='#d4a017';c.lineWidth=z*.2;c.beginPath();c.moveTo(X([tail[0]+n[0]*.45,0]),Y([0,tail[1]+n[1]*.45]));c.lineTo(X([tail[0]-n[0]*.45,0]),Y([0,tail[1]-n[1]*.45]));c.stroke();
+    const hEnd=[tail[0]+bk[0]*.55,tail[1]+bk[1]*.55];c.strokeStyle='#6b3e1f';c.lineWidth=z*.16;c.beginPath();c.moveTo(X(tail),Y(tail));c.lineTo(X(hEnd),Y(hEnd));c.stroke();
+    c.fillStyle='#f5c542';c.beginPath();c.arc(X([hEnd[0]+bk[0]*.08,0]),Y([0,hEnd[1]+bk[1]*.08]),z*.13,0,7);c.fill();
+    const sh=t+((now/400)%1)*(L-1),q=P(sh),r0=z*.2;c.fillStyle='#ffffff';c.shadowColor='#fff';c.shadowBlur=blurPx*.6;c.beginPath();for(let k=0;k<8;k++){const ang=k*Math.PI/4,rad=k%2?r0*.3:r0;c.lineTo(X(q)+Math.cos(ang)*rad,Y(q)+Math.sin(ang)*rad)}c.closePath();c.fill();
+  }else if(kind==='ente'){
+    const n=N(hd),bob=Math.sin(now/120)*.06,b=[head[0]-hd[0]*.05+n[0]*bob,head[1]-hd[1]*.05+n[1]*bob];
+    c.fillStyle='#ffcc00';c.strokeStyle='#e0a800';c.lineWidth=z*.04;
+    c.beginPath();c.ellipse(X(b),Y(b),z*.42,z*.3,Math.atan2(hd[1],hd[0]),0,7);c.fill();c.stroke();
+    const hp=[b[0]+hd[0]*.28-n[0]*.22,b[1]+hd[1]*.28-n[1]*.22];c.beginPath();c.arc(X(hp),Y(hp),z*.22,0,7);c.fill();c.stroke();
+    poly([[hp[0]+hd[0]*.15,hp[1]+hd[1]*.15],[hp[0]+hd[0]*.45+n[0]*.06,hp[1]+hd[1]*.45+n[1]*.06],[hp[0]+hd[0]*.15+n[0]*.12,hp[1]+hd[1]*.15+n[1]*.12]],'#ff7a00');
+    c.fillStyle='#1b2550';c.beginPath();c.arc(X([hp[0]+hd[0]*.06-n[0]*.08,0]),Y([0,hp[1]+hd[1]*.06-n[1]*.08]),z*.045,0,7);c.fill();
+  }
+  c.restore();
 }
 const C={line:'#1b2550',dot:'#d9deef',red:'#ef4444',green:'#22a861'};
 function frame(now){
@@ -767,6 +809,7 @@ function shoot(px,py){
   }else{
     G.arrows[b.j].flash=now;
     if(GS){const f=b.k-1+.32;a.anim={t:0,col:C.red};gsap.timeline({onComplete:()=>{a.anim=null}}).to(a.anim,{t:f,duration:.07+f*.018,ease:'power2.out'}).to(a.anim,{t:0,duration:.28,ease:'back.out(2.2)'})}
+    if(save.admin&&save.god){ui();vib(30);return}
     hearts--;ui();
     if(GS&&!RM){const lost=$('hearts').children[hearts];gsap.fromTo(lost,{scale:1.7,rotation:-20},{scale:1,rotation:0,duration:.5,ease:'back.out(3)'});gsap.fromTo('#wrap',{x:-9},{x:0,duration:.5,ease:'elastic.out(1,.3)',clearProps:'x'})}
     else{const h=$('hearts');h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit')}
@@ -845,7 +888,7 @@ function lose(){
 }
 function buyHeart(){if(save.coins<150)return false;save.coins-=150;hearts++;persist();ui();fx(()=>gsap.from($('hearts').children[hearts-1],{scale:0,duration:.7,ease:'elastic.out(1,.4)',delay:.15}));return true}
 function settings(){
-  modal(`<h3>Einstellungen</h3><h4>Design</h4><div class="sw"><button data-a="mode" data-k="0" class="${save.dark?'':'on'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#f5b300"/><g stroke="#f5b300" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>Hell</button><button data-a="mode" data-k="1" class="${save.dark?'on':''}"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#7d8cff"/></svg>Dunkel</button></div><h4>Feedback</h4><button class="tg ${save.glow?'on':''}" data-a="tog" data-k="glow">Leuchteffekt <i></i></button><button class="tg ${save.vib?'on':''}" data-a="tog" data-k="vib">Vibration <i></i></button>${save.admin?`<h4 style="color:var(--red)">Admin-Modus 🔓</h4><button class="tg ${save.inf?'on':''}" data-a="adm" data-k="inf">Unendlich Münzen <i></i></button><button class="btn alt" data-a="admc">+1000 Münzen</button><button class="btn alt" data-a="adme">Alle Effekte freischalten</button><button class="btn alt" data-a="admz">Zeitbombe: nächstes Level</button><p style="font-size:13px">Zum Ausschalten: Leuchteffekt wieder 3× an und aus.</p>`:''}<button class="btn" data-a="close">Fertig</button>`);
+  modal(`<h3>Einstellungen</h3><h4>Design</h4><div class="sw"><button data-a="mode" data-k="0" class="${save.dark?'':'on'}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#f5b300"/><g stroke="#f5b300" stroke-width="2" stroke-linecap="round"><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>Hell</button><button data-a="mode" data-k="1" class="${save.dark?'on':''}"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="#7d8cff"/></svg>Dunkel</button></div><h4>Feedback</h4><button class="tg ${save.glow?'on':''}" data-a="tog" data-k="glow">Leuchteffekt <i></i></button><button class="tg ${save.vib?'on':''}" data-a="tog" data-k="vib">Vibration <i></i></button>${save.admin?`<h4 style="color:var(--red)">Admin-Modus 🔓</h4><button class="tg ${save.inf?'on':''}" data-a="adm" data-k="inf">Unendlich Münzen <i></i></button><button class="tg ${save.god?'on':''}" data-a="admg">Keine Herzen verlieren <i></i></button><button class="btn alt" data-a="admc">+1000 Münzen</button><button class="btn alt" data-a="adme">Alle Effekte freischalten</button><button class="btn alt" data-a="admz">Zeitbombe: nächstes Level</button><p style="font-size:13px">Zum Ausschalten: Leuchteffekt wieder 3× an und aus.</p>`:''}<button class="btn" data-a="close">Fertig</button>`);
 }
 $('mCard').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -860,11 +903,12 @@ $('mCard').addEventListener('click',e=>{
   else if(a==='tog'){const k=b.dataset.k;save[k]=!save[k];persist();b.classList.toggle('on',save[k]);if(k==='vib'&&save.vib)vib(40);
     if(k==='glow'){const now=Date.now();adminTaps=adminTaps.filter(t=>now-t<5000);adminTaps.push(now);
       if(adminTaps.length>=6){adminTaps=[];save.admin=!save.admin;
-        if(!save.admin&&save.inf){save.inf=false;save.coins=save.coinsBak??0;shownCoins=null}
+        if(!save.admin)save.god=false;if(!save.admin&&save.inf){save.inf=false;save.coins=save.coinsBak??0;shownCoins=null}
         persist();ui();renderShop();settings();vib([40,40,40]);
         fx(()=>gsap.fromTo('#mCard h4:last-of-type',{scale:1.4},{scale:1,duration:.5,ease:'back.out(3)'}));
         if(!save.admin)modal(`<div class="big">🔒</div><h3>Admin-Modus aus</h3><button class="btn" data-a="close">OK</button>`)}}}
   else if(a==='adm'){save.inf=!save.inf;if(save.inf){save.coinsBak=save.coins}else{save.coins=save.coinsBak??0;shownCoins=null}persist();ui();renderShop();b.classList.toggle('on',save.inf)}
+  else if(a==='admg'){save.god=!save.god;persist();b.classList.toggle('on',save.god)}
   else if(a==='admc'){if(save.inf)return;save.coins+=1000;persist();ui();renderShop()}
   else if(a==='adme'){EFFECTS.forEach(e=>{if(!save.owned.includes(e.id))save.owned.push(e.id)});persist();renderShop();b.textContent='Alle Effekte freigeschaltet ✓'}
   else if(a==='admz'){save.tb.level++;persist();menu();b.textContent='Zeitbombe jetzt Level '+save.tb.level}
